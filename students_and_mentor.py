@@ -14,12 +14,57 @@ class Student:
             and course in lecturer.courses_attached
             and 1 <= grade <= 10
         ):
-            if course in lecturer.grades:
-                lecturer.grades[course].append(grade)
-            else:
-                lecturer.grades[course] = [grade]
+            lecturer.grades.setdefault(course, []).append(grade)
         else:
             return 'Ошибка'
+
+    def _avg_grade(self):
+        all_grades = []
+        for grades_list in self.grades.values():
+            all_grades.extend(grades_list)
+        if not all_grades:
+            return 0.0
+        return sum(all_grades) / len(all_grades)
+
+    def __str__(self):
+        avg = self._avg_grade()
+        in_progress = ', '.join(self.courses_in_progress) if self.courses_in_progress else '—'
+        finished = ', '.join(self.finished_courses) if self.finished_courses else '—'
+
+        return (
+            f"Имя: {self.name}\n"
+            f"Фамилия: {self.surname}\n"
+            f"Средняя оценка за домашние задания: {avg:.1f}\n"
+            f"Курсы в процессе изучения: {in_progress}\n"
+            f"Завершенные курсы: {finished}"
+        )
+
+    def __lt__(self, other):
+        if not isinstance(other, Student):
+            return NotImplemented
+        return self._avg_grade() < other._avg_grade()
+
+    def __le__(self, other):
+        if not isinstance(other, Student):
+            return NotImplemented
+        return self._avg_grade() <= other._avg_grade()
+
+    def __eq__(self, other):
+        if not isinstance(other, Student):
+            return NotImplemented
+        return self._avg_grade() == other._avg_grade()
+
+    def __gt__(self, other):
+        if not isinstance(other, Student):
+            return NotImplemented
+        return self._avg_grade() > other._avg_grade()
+
+    def __ge__(self, other):
+        if not isinstance(other, Student):
+            return NotImplemented
+        return self._avg_grade() >= other._avg_grade()
+    
+
         
 class Mentor:
     def __init__(self, name, surname):
@@ -32,6 +77,47 @@ class Lecturer(Mentor):
         super().__init__(name, surname)
         self.grades = {}
 
+    def _avg_grade(self):
+        all_grades = []
+        for grades_list in self.grades.values():
+            all_grades.extend(grades_list)
+        if not all_grades:
+            return 0.0
+        return sum(all_grades) / len(all_grades)
+
+    def __str__(self):
+        avg = self._avg_grade()
+        return (
+            f"Имя: {self.name}\n"
+            f"Фамилия: {self.surname}\n"
+            f"Средняя оценка за лекции: {avg:.1f}"
+        )
+
+    def __lt__(self, other):
+        if not isinstance(other, Lecturer):
+            return NotImplemented
+        return self._avg_grade() < other._avg_grade()
+
+    def __le__(self, other):
+        if not isinstance(other, Lecturer):
+            return NotImplemented
+        return self._avg_grade() <= other._avg_grade()
+
+    def __eq__(self, other):
+        if not isinstance(other, Lecturer):
+            return NotImplemented
+        return self._avg_grade() == other._avg_grade()
+
+    def __gt__(self, other):
+        if not isinstance(other, Lecturer):
+            return NotImplemented
+        return self._avg_grade() > other._avg_grade()
+
+    def __ge__(self, other):
+        if not isinstance(other, Lecturer):
+            return NotImplemented
+        return self._avg_grade() >= other._avg_grade()
+
 class Reviewer(Mentor):
     def rate_hw(self, student, course, grade):
         if (
@@ -40,25 +126,10 @@ class Reviewer(Mentor):
             and course in student.courses_in_progress
             and 1 <= grade <= 10
         ):
-            if course in student.grades:
-                student.grades[course].append(grade)
-            else:
-                student.grades[course] = [grade]
+            student.grades.setdefault(course, []).append(grade)
         else:
             return 'Ошибка'
 
- 
-lecturer = Lecturer('Иван', 'Иванов')
-reviewer = Reviewer('Пётр', 'Петров')
-student = Student('Алёхина', 'Ольга', 'Ж')
- 
-student.courses_in_progress += ['Python', 'Java']
-lecturer.courses_attached += ['Python', 'C++']
-reviewer.courses_attached += ['Python', 'C++']
- 
-print(student.rate_lecture(lecturer, 'Python', 7))   # None
-print(student.rate_lecture(lecturer, 'Java', 8))     # Ошибка
-print(student.rate_lecture(lecturer, 'С++', 8))      # Ошибка
-print(student.rate_lecture(reviewer, 'Python', 6))   # Ошибка
- 
-print(lecturer.grades)  # {'Python': [7]}  
+    def __str__(self):
+        return f"Имя: {self.name}\nФамилия: {self.surname}"
+
